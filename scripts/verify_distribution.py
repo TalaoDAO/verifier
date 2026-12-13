@@ -13,6 +13,7 @@ assert server['repository']['url'] == 'https://github.com/TalaoDAO/verifier'
 assert not server.get('remotes'), 'Do not advertise an undeployed remote endpoint'
 package, = server['packages']
 assert package['registryType'] == 'mcpb' and package['transport'] == {'type': 'stdio'}
+assert 'registryBaseUrl' not in package, 'MCPB requires a full identifier URL, not registryBaseUrl'
 assert package['identifier'] == (
     'https://github.com/TalaoDAO/verifier/releases/download/mcp-v0.2.0/'
     'eudi-wallet-age-mcp-0.2.0.mcpb')

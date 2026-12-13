@@ -12,7 +12,6 @@
   "packages": [
     {
       "registryType": "mcpb",
-      "registryBaseUrl": "https://github.com",
       "identifier": "https://github.com/TalaoDAO/verifier/releases/download/mcp-v0.2.0/eudi-wallet-age-mcp-0.2.0.mcpb",
       "fileSha256": "8d467ffcaf39f67009de9926743850728dc7ee733db3522f867b5e35812eaa7e",
       "transport": {
