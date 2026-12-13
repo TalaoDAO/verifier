@@ -1,0 +1,44 @@
+{
+  "name": "wallet-connectors",
+  "displayName": "Wallet Connectors — EUDI Wallet",
+  "version": "0.1.0",
+  "description": "Request user-approved EUDI Wallet age proof or selected identity attributes, including a disclosed portrait. Local MCP for Claude Code.",
+  "author": {
+    "name": "WEB3 DIGITAL WALLET (Talao)",
+    "email": "contact@talao.io",
+    "url": "https://wallet-connectors.com"
+  },
+  "homepage": "https://wallet-connectors.com/integrations/mcp/?lang=en",
+  "repository": "https://github.com/TalaoDAO/verifier",
+  "license": "GPL-3.0-only",
+  "keywords": [
+    "eudi-wallet",
+    "identity",
+    "age-verification",
+    "wallet-connectors"
+  ],
+  "icon": "./assets/mcp.svg",
+  "documentationUrl": "https://github.com/TalaoDAO/verifier/blob/master/CLAUDE_PLUGIN.md",
+  "supportUrl": "https://wallet-connectors.com/integrations/mcp/?lang=en",
+  "privacyPolicyUrl": "https://wallet-connectors.com/privacy/?lang=en",
+  "termsOfServiceUrl": "https://wallet-connectors.com/terms/?lang=en",
+  "userConfig": {
+    "oidc_config": {
+      "type": "file",
+      "title": "Private OIDC configuration JSON",
+      "description": "Select the private JSON downloaded from Wallet Connectors MCP registration (age or identity). Keep the file outside the plugin and protect it with chmod 600. Its contents are not a chat prompt.",
+      "required": true
+    }
+  },
+  "engines": {
+    "claude-code": ">=2.1.328"
+  },
+  "network": {
+    "hosts": [
+      "login.openid4vc-hub.com",
+      "pypi.org",
+      "files.pythonhosted.org",
+      "127.0.0.1"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="{{ lang }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% set identity = row.attributes is defined %}
+{% if identity %}<title>{{ 'Vérifier mon identité' if lang == 'fr' else 'Verify my identity' }} — Wallet Connectors</title>
+{% else %}<title>{{ 'Vérifier ma majorité' if lang == 'fr' else 'Verify I am 18 or over' }} — Talao</title>{% endif %}
+<link rel="stylesheet" href="{{ url_for('static', filename='age.css') }}"><script defer src="{{ url_for('static', filename='age.js') }}"></script></head>
+<body><main data-status-url="{{ url_for('status', token=token) }}" data-expires="{{ row.expires|int }}" data-lang="{{ lang }}" data-identity="{{ 1 if identity else 0 }}">
+<nav aria-label="Language"><a href="?lang=fr" lang="fr">Français</a> · <a href="?lang=en" lang="en">English</a></nav>
+<p class="brand">Talao · EUDI Wallet Connect</p>
+{% if identity %}
+<h1>{{ 'Vérifier mon identité' if lang == 'fr' else 'Verify my identity' }}</h1>
+<p>{{ 'Après votre accord, les attributs suivants seront transmis à votre agent IA :' if lang == 'fr' else 'After your approval, these attributes will be shared with your AI agent:' }}</p>
+<ul>{% for field in row.attributes %}<li>{{ {'given_name': 'Prénom', 'family_name': 'Nom', 'birthdate': 'Date de naissance', 'place_of_birth': 'Lieu de naissance', 'portrait': 'Portrait (si fourni)'}[field] if lang == 'fr' else field }}</li>{% endfor %}</ul>
+<p>{{ 'Le Bridge utilise la présentation PID standard ; consultez également tous les attributs demandés dans le Wallet. Seuls ceux listés ici seront retournés à l’agent. Aucun jeton ni identifiant de compte ne lui sera transmis.' if lang == 'fr' else 'The Bridge uses the standard PID presentation; also review all attributes requested in your Wallet. Only those listed here are returned to the agent. No tokens or account identifiers are returned.' }}</p>
+{% else %}<h1>{{ 'Prouvez que vous avez 18 ans ou plus' if lang == 'fr' else 'Prove you are 18 or over' }}</h1>
+<p>{{ 'Votre agent demande une preuve de majorité. Consultez la demande dans votre wallet avant d’autoriser la présentation. Aucun nom, email ou date de naissance n’est transmis à l’agent.' if lang == 'fr' else 'Your agent requests proof of age. Review the request in your wallet before authorizing presentation. No name, email or birth date is sent to the agent.' }}</p>
+{% endif %}
+<div id="presentation">
+{% if row.state == 'pending' and not row.started %}
+<form method="post" action="{{ url_for('start', token=token) }}"><input type="hidden" name="browser" value="{{ browser }}"><button class="button">{{ ('Vérifier mon identité avec mon EUDI Wallet' if identity else 'Vérifier mon âge avec mon EUDI Wallet') if lang == 'fr' else ('Verify my identity with my EUDI Wallet' if identity else 'Verify my age with my EUDI Wallet') }}</button></form>
+<p>{{ 'Vous allez ouvrir le bridge sécurisé, qui affichera le QR ou le bouton pour votre wallet.' if lang == 'fr' else 'The secure bridge will display the QR code or button for your wallet.' }}</p>
+{% endif %}
+</div>
+{% if identity %}<p>{{ 'Cette présentation ne prouve pas que le titulaire du Wallet est l’auteur de la conversation et n’autorise aucune autre action.' if lang == 'fr' else 'This presentation does not prove that the Wallet holder is the chat author or authorize another action.' }}</p>{% endif %}
+<p id="status" role="status" aria-live="polite">{{ {'pending': 'En attente de vérification…', 'verified': 'Vérification réussie. Retournez dans votre agent.', 'failed': 'La vérification n’a pas abouti.', 'expired': 'Cette demande a expiré.'}[row.state] if lang == 'fr' else {'pending': 'Waiting for verification…', 'verified': 'Verification succeeded! Return to your agent.', 'failed': 'Verification was not successful.', 'expired': 'This request has expired.'}[row.state] }}</p>
+<p id="countdown"></p><noscript>{{ 'JavaScript est désactivé. Retournez dans votre agent pour vérifier le statut ; utilisez le bouton de vérification.' if lang == 'fr' else 'JavaScript is disabled. Return to your agent to check the status; continue with the verification button.' }}</noscript>
+{% if identity %}<p class="note">{{ 'Ce lien et les résultats sont privés et temporaires. Votre hébergeur IA peut conserver les attributs retournés dans la conversation.' if lang == 'fr' else 'This link and the results are private and temporary. Your AI host may retain returned attributes in the conversation.' }}</p>{% else %}<p class="note">{{ 'Le QR du bridge et ce lien sont privés et temporaires. L’agent ne peut pas utiliser votre wallet à votre place. Cette preuve ne vous identifie pas et ne prouve pas que le titulaire du wallet est l’auteur de la conversation.' if lang == 'fr' else 'The QR and this link are private and temporary. The agent cannot operate your wallet for you. This proof does not identify you or establish that the wallet holder is the author of the conversation.' }}</p>{% endif %}
+<footer>Web3 Digital Wallet (Talao) · <a href="https://talao.io" rel="noreferrer">talao.io</a> · <a href="mailto:contact@talao.io">contact@talao.io</a> · <a href="https://wallet-connectors.com/privacy/?lang={{ lang }}" rel="noreferrer">{{ 'Confidentialité' if lang == 'fr' else 'Privacy' }}</a> · <a href="https://wallet-connectors.com/terms/?lang={{ lang }}" rel="noreferrer">{{ 'Conditions' if lang == 'fr' else 'Terms' }}</a></footer>
+</main></body></html>

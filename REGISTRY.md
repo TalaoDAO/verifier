@@ -1,6 +1,6 @@
 # Official MCP Registry publication
 
-Status: prepared, not published by this repository update alone.
+Status: version 0.2.0 confirmed active in the official MCP Registry on 13 December 2026.
 
 The entry is `io.github.TalaoDAO/wallet-connectors-mcp`, version `0.2.0`.
 It is separate from the historical `com.wallet-connectors/wallet-verifier-mcp`
@@ -38,6 +38,8 @@ Confirm the name, version, repository, MCPB URL and hash, and no `remotes` entry
 A catalogue may import it later; publication is not certification or host approval.
 
 ## Other directories
+
+See [CLAUDE_PLUGIN.md](CLAUDE_PLUGIN.md) for the prepared Claude Code plugin and submission path.
 
 - Glama: ask support to unlink the legacy Wallet4Agent repository, tools and URL;
   use this public repository as the current source.

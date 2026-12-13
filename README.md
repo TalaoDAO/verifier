@@ -51,6 +51,22 @@ The `.mcpb` bundle currently declares macOS support only; it is not an approved
 Claude directory listing. Download the [native packages](https://wallet-connectors.com/integrations/mcp/?lang=en)
 or the immutable assets attached to the GitHub release when published.
 
+## Claude plugin (prepared for direct installation)
+
+The repository also contains a Claude Code plugin at `plugins/wallet-connectors`
+and a publisher marketplace manifest. After this commit is public, install with:
+
+```text
+/plugin install wallet-connectors --marketplace TalaoDAO/verifier
+```
+
+Select the private OIDC JSON when enabling it. This targets Claude Code on
+macOS/Linux with Python 3.11+ and UV; it is not a Claude chat/web connector.
+The plugin wrapper has its own version 0.1.0 and bundles runtime 0.2.0 with a
+frozen dependency lockfile. See [CLAUDE_PLUGIN.md](CLAUDE_PLUGIN.md) for setup,
+actual platform limits and the directory submission dossier. No Claude directory
+approval or completed real Wallet journey is claimed.
+
 ## ChatGPT web and remote hosts
 
 [REMOTE.md](REMOTE.md) describes the separately self-hosted **Streamable HTTP**
