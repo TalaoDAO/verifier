@@ -1,0 +1,8 @@
+{
+  "public_origin": "https://mcp.example.com",
+  "oauth_issuer": "https://auth.example.com/realms/wallet-agents",
+  "oauth_jwks_uri": "https://auth.example.com/realms/wallet-agents/protocol/openid-connect/certs",
+  "oauth_client_ids": ["chatgpt-age"],
+  "bridge_config": "/opt/eudi-age-mcp/bridge-client.json",
+  "state_directory": "/opt/eudi-age-mcp/state"
+}

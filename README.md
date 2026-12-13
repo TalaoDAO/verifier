@@ -1,146 +1,102 @@
-# 🧠 MCP PID Wallet Verifier
+# Wallet Connectors — EUDI Wallet MCP
 
-A lightweight and AI-friendly **MCP server** that allows any **AI agent** or **MCP-compatible assistant** to initiate and verify a **PID (Personal Identity Data) credential presentation** via **OIDC4VP**.
+Connect Claude, Codex or another MCP client to the **EUDI Wallet (European
+Digital Identity Wallet)** ecosystem for user-approved age and identity checks.
+Published by WEB3 DIGITAL WALLET (Talao). Version **0.2.0 alpha**.
 
-This server is designed to support **secure, QR-based wallet interactions** and can be used with agents like [Cline](https://cline.bot), OpenAI’s GPTs (via custom tools), or any custom client following the MCP protocol.
+This repository now distributes the Wallet Connectors MCP package. The former
+Flask/OIDC4VP prototype remains available in Git history at commit `77e3e36`.
+No old deployment, database, Wallet profile or key is migrated by this update.
 
----
+## Choose a verification purpose
 
-## 🚀 Features
+| Instance | Start tool | Verified output |
+| --- | --- | --- |
+| Age | `start_age_verification` | `age_over_18: true` |
+| Identity | `start_identity_verification` | `identity_verified: true` and explicitly selected attributes |
 
-- ✅ Supports **OIDC4VP Draft-13** with `direct_post` response mode
-- ✅ Two-step **MCP REST tools** for credential presentation
-- ✅ Generates **QR codes** and openid-vc:// deep links
-- ✅ Receives **SD-JWT-based credentials** from EUDI-compatible wallets
-- ✅ Stateless via **Redis** session storage
-- ✅ Fully MCP-compliant via `.well-known/mcp/tools`
+Both instances expose `get_verification_status`. Only `status: verified` confirms
+a successful check. Identity attributes can include given/family name, birth date,
+birthplace and portrait when supplied. Ask for explicit approval of each requested
+attribute. The private page lists the selection before the Wallet journey; the
+standard Bridge PID request may disclose more attributes to the Bridge than the
+subset returned to the agent. A portrait is original base64url image data,
+including JPEG 2000 if supplied, never a URL fetched by the connector.
 
----
+Use a separate OIDC client, fixed callback port and MCP instance per purpose.
+The user operates their own Wallet. A result does not bind the Wallet holder to
+the chat author or authorize another action. No complete credential, OIDC token
+or subject identifier is returned to the agent.
 
-## 🔧 Tools Exposed (MCP REST)
+## Install locally
 
-### `1. initiate_pid_request`
+1. Register a client at [Wallet Connectors](https://login.openid4vc-hub.com/connect?integration=mcp&purpose=age_verification&lang=en).
+   Choose age or identity, Free or Pro, and a callback such as
+   `http://127.0.0.1:5088/callback` (age) or `http://127.0.0.1:5089/callback` (identity).
+2. Verify your developer email and download the private JSON outside this checkout.
+3. Install with Python 3.11+ and use absolute paths in your MCP host:
 
-Start an OIDC4VP presentation flow. Returns a QR code and session ID.
-
-**POST** `https://verifier.wallet-provider.com/tools/initiate_pid_request`
-
-#### Response
-
-```json
-{
-  "status": "pending",
-  "instructions": "Scan this QR code with your wallet to present a credential.",
-  "session_id": "f1203ea7-d5...",
-  "presentation_url": "openid-vc://?client_id=...",
-  "qr_code_base64": "data:image/png;base64,..."
-}
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+chmod 600 /absolute/private/client.json
+# Configure your MCP host to launch this command; stdout is MCP only:
+/absolute/verifier/.venv/bin/python /absolute/verifier/server.py --config /absolute/private/client.json
 ```
 
----
+The local transport is **stdio**. Open the private link on the same computer.
+[CONNECTOR_GUIDE.md](CONNECTOR_GUIDE.md) and [INTEGRATIONS.md](INTEGRATIONS.md)
+cover configuration for Claude, Codex, Cursor, VS Code and local LLM hosts.
+The `.mcpb` bundle currently declares macOS support only; it is not an approved
+Claude directory listing. Download the [native packages](https://wallet-connectors.com/integrations/mcp/?lang=en)
+or the immutable assets attached to the GitHub release when published.
 
-### `2. check_pid_result`
+## ChatGPT web and remote hosts
 
-Poll the status of the credential presentation.
+[REMOTE.md](REMOTE.md) describes the separately self-hosted **Streamable HTTP**
+server sources. Deploy HTTPS and dedicated caller OAuth, isolate caller state,
+and register a dedicated HTTPS callback client. Identity uses `identity:verify`,
+age uses `age:verify`. The old `https://wallet-connectors.com/mcp` URL is not an
+active endpoint; neither the product page nor a loopback listener is a remote
+MCP URL. Remote interoperability with a real ChatGPT/Wallet journey still requires
+operator validation. No marketplace approval or certification is claimed.
 
-**POST** `https://verifier.wallet-provider.com/tools/check_pid_result`
+## Free testing and Pro via Stripe
 
-#### Request
+The connector is free software. Hosted Free verification includes **100 attempts
+per UTC month, 10/day**. Native Free budgets are shared by verified developer
+email. Pro ×N (N=1–100) supplies **3,900 × N attempts/month**, maximum **300 × N/day**,
+for **EUR 39 × N excluding VAT/month**, after confirmed live Stripe payment.
+A selection at registration does not grant paid rights. Use
+[My account](https://wallet-connectors.com/access/?lang=en) to manage an eligible
+application; retain the same client ID and JSON after upgrade. Failed and
+abandoned attempts count. MCP keeps 3 concurrent checks and 10 starts/minute,
+unmultiplied. It does not maintain a separate billing counter.
 
-```json
-{
-  "session_id": "f1203ea7-d5..."
-}
-```
+## Privacy Policy
 
-#### Possible Responses
+Age mode returns status and a successful majority assertion. Identity mode returns
+only selected attributes after approval. Keep private links, handles and personal
+attributes out of logs. Transactions/results expire within five minutes; local
+state is in process memory, remote caller state is encrypted and expires after
+inactivity. Cleanup occurs on access. Closing the local process clears its memory.
+The AI host may retain tool results, including portraits, in conversations under
+its own policy. Local inference does not make the Wallet journey offline.
+Read the [privacy policy](https://wallet-connectors.com/privacy/?lang=en) and
+[terms](https://wallet-connectors.com/terms/?lang=en). Support: contact@talao.io.
 
-- Pending:
+## Publication and maintenance
 
-```json
-{ "status": "pending" }
-```
+[REGISTRY.md](REGISTRY.md) describes the official MCP Registry publication.
+`server.json` describes the local macOS MCPB package only, with an immutable
+GitHub Releases URL and SHA-256. It deliberately declares no hosted remote URL.
+Publication does not happen merely by committing this repository.
 
-- Verified:
+The 0.2.0 runtime and existing release bytes are exported from the independent
+Bridge repository, commit `7768cd0`. Future exports must use the allowlisted
+connector sources/packages only; never export the Bridge checkout, private
+configuration or an operational state directory. Keep released 0.2.0 bytes
+immutable; rebuild changes as a new version. See [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-```json
-{
-  "status": "verified",
-  "verified_credential": {
-    "given_name": "Jean",
-    "family_name": "Dupont",
-    "birth_date": "1975-06-23"
-  }
-}
-```
-
-- Error:
-
-```json
-{ 
-  "status": "error",
-  "error_description": "signature failed"
-}
-```
-
----
-
-## 🧠 Use Case
-
-This server enables an AI agent to:
-1. Ask a user to present their digital ID (PID)
-2. Show them a scannable QR code
-3. Wait for wallet response via OIDC4VP
-4. Extract and use verified attributes (e.g., name, birth date)
-
-Perfect for use in:
-- Identity verification flows
-- Onboarding
-- Compliance & KYC automation
-- Government-grade AI applications
-
----
-
-## 🛠️ Tech Stack
-
-- Python + Flask
-- Redis for session handling
-- `jwcrypto` for JWT signing/verification
-- `qrcode` for base64-encoded QR image generation
-- Compatible with EUDI-compliant wallets and SD-JWT
-
----
-
-
-## 📄 MCP Tool Discovery
-
-**GET** `https://verifier.wallet-provider.com/.well-known/mcp/tools`
-
-Returns a JSON manifest describing available tools, input schema, and descriptions.
-
----
-
-## 🧪 Demo Agent Available
-
-You can test this server using a local or scripted agent that calls:
-- `https://verifier.wallet-provider/tools/initiate_pid_request`
-- `https://verifier.wallet-provider.com/tools/check_pid_result`
-
-Or use a Custom GPT / Claude with support for MCP tools.
-
----
-
-## 🛡️ Security Notes
-
-- Temporary data is stored with expiration (`setex`)
-- Signature verification via `verif_token()`
-- Expiration (`exp`) and nonce handling included
-- Designed for secure, audit-friendly digital identity operations
-
----
-
-## 📬 Contact
-
-Created by [Talao](https://talao.io)  
-Maintainer: thierry.thevenet@talao.io  
-License: Apache V2.0
+License: GPL-3.0-only for the current connector; see [LICENSE](LICENSE). The old
+prototype's Apache-2.0 license remains in its Git history.

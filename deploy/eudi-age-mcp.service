@@ -1,0 +1,20 @@
+[Unit]
+Description=Independent remote MCP Wallet age verification
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=eudi-age-mcp
+Group=eudi-age-mcp
+WorkingDirectory=/opt/eudi-age-mcp/runtime
+ExecStart=/opt/eudi-age-mcp/venv/bin/python /opt/eudi-age-mcp/runtime/remote_server.py --config /opt/eudi-age-mcp/remote.json --port 5090
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/eudi-age-mcp/state
+
+[Install]
+WantedBy=multi-user.target
