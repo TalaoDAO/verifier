@@ -16,7 +16,7 @@ marketplace approval or real Desktop/Wallet interoperability is claimed.
 
 The published native 0.2.0 archives are immutable. Use `build_mcpb(output)`
 from `build.py` with a new output path/version for a future native release.
-`python3 build.py` now builds only remote 0.3.2 sources. The additional
+`python3 build.py` now builds only remote 0.3.3 sources. The additional
 `releases/eudi-wallet-age-mcp-0.2.0.mcpb` is a ZIP with its manifest at the root.
 Its explicit allowlist excludes private configuration, state, test fixtures,
 virtual environments and the hosted demonstration adapter. The normal source
@@ -96,7 +96,7 @@ Native connector 0.1.3 alpha / remote sources 0.1.1 alpha update legal links and
 explanations only. Historical 0.1.2 / 0.1.0 packages and the earlier 6 November
 validation record are retained. The downloads at that date were 0.1.3 `.zip` / `.mcpb`
 and remote 0.1.1 `.zip`. Those archived build instructions describe the historical packages. The current
-`python3 build.py` command builds only remote 0.3.2 and preserves published 0.2.0 archives.
+`python3 build.py` command builds only remote 0.3.3 and preserves published 0.2.0 archives.
 The MCPB 0.4 manifest uses the official `privacy_policies` array; terms are linked
 in `long_description`, not an invented manifest field. The generic connector
 has no model provider of its own: host policies are explained rather than treating
@@ -124,7 +124,7 @@ Previous archives are preserved; the subscription/quota runtime is unchanged.
 The existing private event-demo worker version is independent and unchanged.
 No deployment, directory submission or real paid MCP/Wallet validation is claimed.
 
-## Remote OAuth candidate — 0.3.2 alpha (14 December 2026)
+## Remote OAuth candidate — 0.3.3 alpha (14 December 2026)
 
 The operator-selected hostname is `mcp.openid4vc-hub.com`. This candidate uses
 Flask/Authlib with email-code login and separate `/age/mcp` and `/identity/mcp`
@@ -141,3 +141,7 @@ under its new patch version.
 
 Remote 0.3.2 fixes HTML form submissions rejected as Origin null by changing
 the form-page referrer policy to same-origin. Origin and CSRF checks stay strict.
+
+Remote 0.3.3 permits the validated OAuth callback origin in the consent form's
+CSP, and the configured Bridge issuer in verification form CSP. All other
+origins remain restricted. This addresses Chromium's redirect checks after POST.

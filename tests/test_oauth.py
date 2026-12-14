@@ -380,3 +380,30 @@ def test_html_login_form_origin_and_csrf_remain_enforced(oauth):
         == 403
     )
     assert not sent
+
+
+def test_consent_form_csp_allows_only_validated_client_return(oauth):
+    _, client, sent, config = oauth
+    config["clients"][1]["redirect_uris"] = ["https://identity-agent.example/callback"]
+    _url, page = login(client, sent)
+    policy = page.headers["Content-Security-Policy"]
+    assert "form-action 'self' https://agent.example;" in policy
+    assert "identity-agent.example" not in policy
+    response = client.get(
+        "/oauth/authorize?"
+        + urlencode(params(redirect_uri="https://foreign.example/callback")),
+        base_url=ORIGIN,
+    )
+    assert response.status_code == 400
+    assert "form-action 'self';" in response.headers["Content-Security-Policy"]
+    assert "foreign.example" not in response.headers["Content-Security-Policy"]
+    query = params("identity", redirect_uri="https://identity-agent.example/callback")
+    response = client.get("/oauth/authorize?" + urlencode(query), base_url=ORIGIN)
+    assert response.status_code == 200
+    assert (
+        "form-action 'self' https://identity-agent.example;"
+        in response.headers["Content-Security-Policy"]
+    )
+    # The login form still submits only to this service.
+    page = client.get("/oauth/login", base_url=ORIGIN)
+    assert "form-action 'self';" in page.headers["Content-Security-Policy"]

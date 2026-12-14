@@ -62,6 +62,7 @@ def test_prefixed_http_metadata_tools_browser_and_callback(tmp_path,purpose):
     page=browser.get(link,base_url=cfg['public_origin'])
     assert page.status_code==200 and prefix+'/static/age.js' in page.text
     assert page.headers['Referrer-Policy']=='same-origin'
+    assert "form-action 'self' "+cfg['bridge']['issuer'] in page.headers['Content-Security-Policy']
     cookie_name='__Host-eudi-age-browser-'+hashlib.sha256(prefix.encode()).hexdigest()[:12]
     cookie=browser.get_cookie(cookie_name,domain='mcp.example')
     assert cookie and cookie.secure and cookie.http_only

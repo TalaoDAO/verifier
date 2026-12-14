@@ -32,7 +32,7 @@ from .oidc import ServiceError
 from .service import AgeService
 from .server import tools_for, start_operation, IDENTITY_INSTRUCTIONS
 
-REMOTE_VERSION = '0.3.2'
+REMOTE_VERSION = '0.3.3'
 SCOPE = 'age:verify'
 
 def scope_for(config):
@@ -214,7 +214,7 @@ def browser_app(store):
     def headers(response):
         response.headers.update({'Cache-Control':'no-store', 'Referrer-Policy':'same-origin',
             'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY', 'X-Robots-Tag':'noindex, nofollow',
-            'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
+            'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self' " + store.config['issuer']})
         return response
 
     @app.errorhandler(ServiceError)

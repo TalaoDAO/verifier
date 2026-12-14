@@ -419,6 +419,9 @@ def create_oauth_app(config, send_email):
 
     @app.after_request
     def headers(response):
+        form_actions = "'self'"
+        if getattr(g, "oauth_callback_origin", None):
+            form_actions += " " + g.oauth_callback_origin
         response.headers.update(
             {
                 "Cache-Control": "no-store",
@@ -426,7 +429,7 @@ def create_oauth_app(config, send_email):
                 "Referrer-Policy": "same-origin",
                 "X-Content-Type-Options": "nosniff",
                 "X-Frame-Options": "DENY",
-                "Content-Security-Policy": "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+                "Content-Security-Policy": f"default-src 'none'; form-action {form_actions}; base-uri 'none'; frame-ancestors 'none'",
             }
         )
         if request.path in {
@@ -517,6 +520,10 @@ def create_oauth_app(config, send_email):
             )
         except OAuth2Error:
             return jsonify(error="invalid_request"), 400
+        # Set only after Authlib has validated this client's exact callback.
+        # Chromium also applies form-action to redirects after a form POST.
+        callback = urlsplit(data["redirect_uri"])
+        g.oauth_callback_origin = callback.scheme + "://" + callback.netloc
         if not session.get("subject") or session.get("login_until", 0) <= time.time():
             session["return_query"] = request.query_string.decode("ascii")
             return redirect(PREFIX + "/login", 303)

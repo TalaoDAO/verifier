@@ -1,9 +1,22 @@
-# ChatGPT web — remote MCP service 0.3.2 alpha
+# ChatGPT web — remote MCP service 0.3.3 alpha
 
 ## Identity support — 0.2.0 alpha
 
 See [identity setup, explicit attributes and portrait](CONNECTOR_GUIDE.md#identity-support--020-alpha-13-december-2026). Native and remote 0.2.0 add a separate identity instance; the age-specific instructions below remain applicable to age instances only. Do not describe the old published age endpoint as supporting identity before deployment.
 
+
+## Browser redirect compatibility — 0.3.3
+
+Chromium can apply CSP form-action to redirects following a form POST. The
+consent page now allows only its own origin and the origin of the exact callback
+validated by Authlib for the current client. An invalid or foreign callback is
+still rejected and never reflected in CSP. Login/account pages keep self-only
+form submission. Wallet verification pages similarly allow their configured
+Bridge issuer, whose endpoints the connector validates against that issuer.
+No wildcard destination, CSRF bypass or arbitrary redirect is introduced.
+This fixes the apparent inactivity after consenting and the following redirect
+to the Bridge for Wallet verification. Native sources are fixed; old published
+native bundles remain immutable and await their patch release.
 
 ## Browser form compatibility — 0.3.2
 
@@ -31,7 +44,7 @@ those archives must use `pid` for this field (keeping every other field intact).
 
 ## Deployment status and architecture
 
-Version 0.3.2 alpha prepares a **Flask/Authlib OAuth authorization server** with
+Version 0.3.3 alpha prepares a **Flask/Authlib OAuth authorization server** with
 email-code login, separate from the existing OIDC Bridge. No Keycloak is needed.
 Deployment, real email delivery and ChatGPT/Codex/Wallet interoperability remain
 to be validated. No production endpoint or directory approval is claimed.
