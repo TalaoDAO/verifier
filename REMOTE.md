@@ -1,13 +1,26 @@
-# ChatGPT web — remote MCP service 0.3.0 alpha
+# ChatGPT web — remote MCP service 0.3.1 alpha
 
 ## Identity support — 0.2.0 alpha
 
 See [identity setup, explicit attributes and portrait](CONNECTOR_GUIDE.md#identity-support--020-alpha-13-december-2026). Native and remote 0.2.0 add a separate identity instance; the age-specific instructions below remain applicable to age instances only. Do not describe the old published age endpoint as supporting identity before deployment.
 
 
+## Bridge JSON compatibility — 0.3.1
+
+The live Bridge exports standard identity clients with
+`"verification_purpose": "identity"`. The connector accepts that official label
+and normalizes it internally to `pid`. Existing `pid` files remain supported;
+identity still requires `openid profile`, and age requires its separate purpose
+and scope. Downloaded private JSON files are not edited. This fix is included
+in remote 0.3.1; previously published archives remain immutable.
+
+Native source loading is fixed too. The older native 0.2.0 archives and Claude
+wrapper 0.1.0 are unchanged; until their next release, an identity JSON used with
+those archives must use `pid` for this field (keeping every other field intact).
+
 ## Deployment status and architecture
 
-Version 0.3.0 alpha prepares a **Flask/Authlib OAuth authorization server** with
+Version 0.3.1 alpha prepares a **Flask/Authlib OAuth authorization server** with
 email-code login, separate from the existing OIDC Bridge. No Keycloak is needed.
 Deployment, real email delivery and ChatGPT/Codex/Wallet interoperability remain
 to be validated. No production endpoint or directory approval is claimed.

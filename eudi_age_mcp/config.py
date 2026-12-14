@@ -16,6 +16,9 @@ def load(path):
     data = json.loads(path.read_text())
     if not isinstance(data, dict):
         raise ConfigurationError('Invalid bridge configuration')
+    # Bridge exports use 'identity'; keep 'pid' as the internal purpose name.
+    if data.get('verification_purpose') == 'identity':
+        data['verification_purpose'] = 'pid'
     issuer = data.get('issuer', '')
     url = urlsplit(issuer)
     if (url.scheme != 'https' or not url.hostname or url.username is not None or url.password is not None

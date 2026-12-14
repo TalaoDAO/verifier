@@ -1,4 +1,4 @@
-# Remote MCP AWS preparation — 0.3.0 alpha
+# Remote MCP AWS preparation — 0.3.1 alpha
 
 Status: prepared locally, not deployed. The selected authorization server is Flask/Authlib with email-code login; no Keycloak URL is required. Do not publish these endpoints in a directory before a real authenticated Wallet journey succeeds.
 
@@ -73,4 +73,4 @@ The session secret also keys account email hashes: changing it without a deliber
 
 ## Public precheck — 14 December 2026
 
-The operator created `mcp.openid4vc-hub.com`. A read-only check resolves its IPv4 address to `13.37.102.196`. HTTPS certificate verification fails at this stage, so the public OAuth endpoint has not been validated. Complete the domain's Nginx/TLS configuration before connecting an agent. This check is not an AWS login or deployment.
+The operator created `mcp.openid4vc-hub.com`, resolving to `13.37.102.196`, and installed its certificate through Certbot (expiry 14 March 2027). A subsequent external check verifies TLS successfully; OAuth metadata still returns 404 with the bootstrap vhost. The Bridge documentation pull reached `9b0a34c`. The two web clients `wallet-connectors-mcp-age` and `wallet-connectors-mcp-identity` were created through the authenticated administration UI and set to Free, sharing the callback-hostname budget. Their private JSONs stay outside Git. This is partial rollout evidence: the OAuth/MCP processes, SMTP, final proxy routing and real Wallet journey remain unconfirmed. No SSH/AWS shell was used by the agent.

@@ -23,6 +23,9 @@ def load_web(path, *, callback_path="/mcp-demo/callback"):
     data = json.loads(path.read_text())
     if not isinstance(data, dict):
         raise ConfigurationError('Invalid bridge configuration')
+    # Bridge exports use 'identity'; keep 'pid' as the internal purpose name.
+    if data.get('verification_purpose') == 'identity':
+        data['verification_purpose'] = 'pid'
     uris = data.get('redirect_uris')
     if not isinstance(uris, list) or len(uris) != 1 or not isinstance(uris[0], str):
         raise ConfigurationError('One HTTPS callback is required')
