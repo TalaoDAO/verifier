@@ -351,3 +351,32 @@ def test_email_failure_and_expiry_do_not_login(oauth, monkeypatch):
         == 400
     )
     assert client.get("/oauth/account", base_url=ORIGIN).status_code == 401
+
+
+def test_html_login_form_origin_and_csrf_remain_enforced(oauth):
+    _, client, sent, _ = oauth
+    client.get("/oauth/authorize?" + urlencode(params()), base_url=ORIGIN)
+    page = client.get("/oauth/login", base_url=ORIGIN)
+    # no-referrer makes browsers send Origin: null for HTML form POSTs.
+    # same-origin preserves it on this form without leaking OAuth URLs externally.
+    assert page.headers["Referrer-Policy"] == "same-origin"
+    data = {"csrf": csrf(page), "action": "restart"}
+    for origin in ("null", "https://foreign.example"):
+        response = client.post(
+            "/oauth/login", base_url=ORIGIN, headers={"Origin": origin}, data=data
+        )
+        assert response.status_code == 403
+    response = client.post(
+        "/oauth/login", base_url=ORIGIN, headers={"Origin": ORIGIN}, data=data
+    )
+    assert response.status_code == 303
+    assert (
+        client.post(
+            "/oauth/login",
+            base_url=ORIGIN,
+            headers={"Origin": ORIGIN},
+            data=data | {"csrf": "wrong"},
+        ).status_code
+        == 403
+    )
+    assert not sent

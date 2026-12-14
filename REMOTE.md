@@ -1,18 +1,29 @@
-# ChatGPT web — remote MCP service 0.3.1 alpha
+# ChatGPT web — remote MCP service 0.3.2 alpha
 
 ## Identity support — 0.2.0 alpha
 
 See [identity setup, explicit attributes and portrait](CONNECTOR_GUIDE.md#identity-support--020-alpha-13-december-2026). Native and remote 0.2.0 add a separate identity instance; the age-specific instructions below remain applicable to age instances only. Do not describe the old published age endpoint as supporting identity before deployment.
 
 
-## Bridge JSON compatibility — 0.3.1
+## Browser form compatibility — 0.3.2
+
+OAuth and verification form pages use `Referrer-Policy: same-origin`: real
+same-origin HTML form submissions retain their Origin header, while no referrer
+is shared on cross-origin navigation to ChatGPT or the Bridge. The old
+`no-referrer` policy could turn form POST Origin into `null`, which our origin
+protection correctly rejects with 403. Exact Origin checks, browser cookies,
+CSRF validation, PKCE, issuer identification and token validation remain in place.
+Null and foreign Origins are still rejected. The source fix also covers the
+native browser companion; older immutable native archives remain unpatched.
+
+## Bridge JSON compatibility — introduced in 0.3.1
 
 The live Bridge exports standard identity clients with
 `"verification_purpose": "identity"`. The connector accepts that official label
 and normalizes it internally to `pid`. Existing `pid` files remain supported;
 identity still requires `openid profile`, and age requires its separate purpose
 and scope. Downloaded private JSON files are not edited. This fix is included
-in remote 0.3.1; previously published archives remain immutable.
+in remote 0.3.2; previously published archives remain immutable.
 
 Native source loading is fixed too. The older native 0.2.0 archives and Claude
 wrapper 0.1.0 are unchanged; until their next release, an identity JSON used with
@@ -20,7 +31,7 @@ those archives must use `pid` for this field (keeping every other field intact).
 
 ## Deployment status and architecture
 
-Version 0.3.1 alpha prepares a **Flask/Authlib OAuth authorization server** with
+Version 0.3.2 alpha prepares a **Flask/Authlib OAuth authorization server** with
 email-code login, separate from the existing OIDC Bridge. No Keycloak is needed.
 Deployment, real email delivery and ChatGPT/Codex/Wallet interoperability remain
 to be validated. No production endpoint or directory approval is claimed.

@@ -1,4 +1,4 @@
-# Remote MCP AWS preparation — 0.3.1 alpha
+# Remote MCP AWS preparation — 0.3.2 alpha
 
 Status: prepared locally, not deployed. The selected authorization server is Flask/Authlib with email-code login; no Keycloak URL is required. Do not publish these endpoints in a directory before a real authenticated Wallet journey succeeds.
 

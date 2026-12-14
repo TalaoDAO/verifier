@@ -1,4 +1,4 @@
-# AWS remote MCP 0.3.1 — first installation commands
+# AWS remote MCP 0.3.2 — first installation commands
 
 Prepared 14 December 2026. **Operator procedure, not evidence of deployment.** Read [AWS_REMOTE_MCP.md](AWS_REMOTE_MCP.md) first. Use a reviewed, pushed commit from `TalaoDAO/verifier`. Native 0.2.0 and the existing Hub/Bridge services are unchanged.
 

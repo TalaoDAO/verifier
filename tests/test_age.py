@@ -110,7 +110,7 @@ def test_browser_csrf_cookie_callback_and_private_headers(setup):
         legal_page = client.get(url + '?lang=' + lang, base_url=BASE)
         assert 'https://wallet-connectors.com/privacy/?lang=' + lang in legal_page.text
         assert 'https://wallet-connectors.com/terms/?lang=' + lang in legal_page.text
-    for key, value in [('Cache-Control','no-store'), ('Referrer-Policy','no-referrer'), ('X-Robots-Tag','noindex, nofollow')]:
+    for key, value in [('Cache-Control','no-store'), ('Referrer-Policy','same-origin'), ('X-Robots-Tag','noindex, nofollow')]:
         assert page.headers[key] == value
     assert 'HttpOnly' in page.headers['Set-Cookie'] and 'SameSite=Lax' in page.headers['Set-Cookie']
     csrf = re.search(r'name="browser" value="([^"]+)"', page.text).group(1)

@@ -39,7 +39,7 @@ for artifact in sorted(p for p in (ROOT / 'releases').iterdir() if p.suffix in {
     print(artifact.name, 'OK')
 print('Registry metadata, bundle hash and distribution allowlist OK')
 
-remote = ROOT / 'releases' / 'eudi-wallet-age-mcp-remote-0.3.1.zip'
+remote = ROOT / 'releases' / 'eudi-wallet-age-mcp-remote-0.3.2.zip'
 with ZipFile(remote) as archive:
     prefix = 'eudi-wallet-age-mcp-remote/'
     for name in ('oauth_server.py', 'eudi_age_mcp/oauth.py', 'requirements-oauth.txt',
@@ -49,5 +49,5 @@ with ZipFile(remote) as archive:
     for name in archive.namelist():
         assert name.startswith(prefix)
         source = ROOT / name.removeprefix(prefix)
-        assert source.is_file() and source.read_bytes() == archive.read(name), 'Stale remote 0.3.1 package; rebuild before committing'
-print('Remote 0.3.1 deployment package matches reviewed sources; native registry stays 0.2.0')
+        assert source.is_file() and source.read_bytes() == archive.read(name), 'Stale remote 0.3.2 package; rebuild before committing'
+print('Remote 0.3.2 deployment package matches reviewed sources; native registry stays 0.2.0')

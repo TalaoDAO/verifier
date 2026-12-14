@@ -61,10 +61,13 @@ def test_prefixed_http_metadata_tools_browser_and_callback(tmp_path,purpose):
     browser=browser_app(store).test_client(); link=urlsplit(result['verification_url']).path
     page=browser.get(link,base_url=cfg['public_origin'])
     assert page.status_code==200 and prefix+'/static/age.js' in page.text
+    assert page.headers['Referrer-Policy']=='same-origin'
     cookie_name='__Host-eudi-age-browser-'+hashlib.sha256(prefix.encode()).hexdigest()[:12]
     cookie=browser.get_cookie(cookie_name,domain='mcp.example')
     assert cookie and cookie.secure and cookie.http_only
-    auth=browser.post(link+'/start',base_url=cfg['public_origin'],data={'browser':cookie.value})
+    for origin in ('null','https://foreign.example'):
+        assert browser.post(link+'/start',base_url=cfg['public_origin'],headers={'Origin':origin},data={'browser':cookie.value}).status_code==403
+    auth=browser.post(link+'/start',base_url=cfg['public_origin'],headers={'Origin':cfg['public_origin']},data={'browser':cookie.value})
     assert auth.status_code==303
     state=parse_qs(urlsplit(auth.location).query)['state'][0]
     done=browser.get(prefix+'/callback?state='+state+'&code=fixture-code',base_url=cfg['public_origin'])

@@ -27,7 +27,7 @@ def create_app(service):
 
     @app.after_request
     def headers(response):
-        response.headers.update({'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+        response.headers.update({'Cache-Control': 'no-store', 'Referrer-Policy': 'same-origin',
             'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'X-Robots-Tag': 'noindex, nofollow',
             'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"})
         return response

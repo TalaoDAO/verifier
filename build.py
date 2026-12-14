@@ -64,4 +64,4 @@ def build_remote(output):
 
 if __name__ == '__main__':
     # Native 0.2.0 archives are published and immutable. Build only the new remote service.
-    print(build_remote(ROOT / 'releases' / 'eudi-wallet-age-mcp-remote-0.3.1.zip'))
+    print(build_remote(ROOT / 'releases' / 'eudi-wallet-age-mcp-remote-0.3.2.zip'))
