@@ -1,8 +1,11 @@
 {
-  "public_origin": "https://mcp.example.com",
-  "oauth_issuer": "https://auth.example.com/realms/wallet-agents",
-  "oauth_jwks_uri": "https://auth.example.com/realms/wallet-agents/protocol/openid-connect/certs",
-  "oauth_client_ids": ["chatgpt-age"],
-  "bridge_config": "/opt/eudi-age-mcp/bridge-client.json",
-  "state_directory": "/opt/eudi-age-mcp/state"
+  "public_origin": "https://mcp.openid4vc-hub.com",
+  "base_path": "/age",
+  "oauth_issuer": "https://mcp.openid4vc-hub.com/oauth",
+  "oauth_jwks_uri": "https://mcp.openid4vc-hub.com/oauth/jwks.json",
+  "oauth_client_ids": [
+    "chatgpt-wallet-age"
+  ],
+  "bridge_config": "/opt/wallet-connectors-mcp/private/age/bridge-client.json",
+  "state_directory": "/var/lib/wallet-connectors-mcp/age"
 }

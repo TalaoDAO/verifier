@@ -1,0 +1,4 @@
+{
+  "age": [{"client_id": "chatgpt-wallet-age", "redirect_uris": ["https://REPLACE_WITH_EXACT_AGENT_CALLBACK.invalid/callback"]}],
+  "identity": [{"client_id": "chatgpt-wallet-identity", "redirect_uris": ["https://REPLACE_WITH_EXACT_AGENT_CALLBACK.invalid/callback"]}]
+}

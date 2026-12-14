@@ -29,7 +29,7 @@ def build_mcpb(output):
     paths = [ROOT / name for name in names]
     paths += [p for p in (ROOT / 'eudi_age_mcp').rglob('*')
               if p.is_file() and p.suffix in {'.py', '.html', '.js', '.css'}
-              and '__pycache__' not in p.parts and p.name not in {'hosted.py', 'remote.py'}]
+              and '__pycache__' not in p.parts and p.name not in {'hosted.py', 'remote.py', 'oauth.py'}]
     with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
         for path in sorted(paths):
             info = ZipInfo(path.relative_to(ROOT).as_posix(), (2026, 11, 6, 0, 0, 0))
@@ -43,14 +43,15 @@ def build_remote(output):
     """Independent remote service sources, with configuration examples only."""
     output = Path(output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    names = ['remote_server.py', 'requirements.txt', 'requirements-remote.txt',
-             'remote.example.json', 'REMOTE.md', 'README.md', 'INTEGRATIONS.md', 'PUBLICATION.md', 'GLAMA.md', 'LICENSE']
+    names = ['remote_server.py', 'oauth_server.py', 'requirements-oauth.txt', 'requirements.txt', 'requirements-remote.txt',
+             'remote.example.json', 'REMOTE.md', 'CONNECTOR_GUIDE.md', 'README.md', 'INTEGRATIONS.md', 'PUBLICATION.md', 'GLAMA.md', 'LICENSE']
     paths = [ROOT / name for name in names]
     paths += [p for p in (ROOT / 'eudi_age_mcp').rglob('*')
               if p.is_file() and p.suffix in {'.py', '.html', '.js', '.css'}
               and '__pycache__' not in p.parts]
-    paths += [ROOT / 'deploy' / name for name in
-              ('keycloak-realm.example.json', 'remote-nginx.conf', 'eudi-age-mcp.service')]
+    paths += [ROOT / name for name in ('deploy/AWS_REMOTE_MCP.md', 'deploy/AWS_REMOTE_COMMANDS.md', 'scripts/prepare_remote_aws.py', 'scripts/check_remote_public.py',
+              'deploy/aws/wallet-connectors-mcp@.service', 'deploy/aws/wallet-connectors-oauth.service', 'deploy/aws/mcp.http.conf',
+              'deploy/aws/mcp.https.conf', 'deploy/aws/oauth-clients.example.json')]
     with ZipFile(output, 'w', compression=ZIP_DEFLATED) as archive:
         for path in sorted(paths):
             info = ZipInfo('eudi-wallet-age-mcp-remote/' + path.relative_to(ROOT).as_posix(),
@@ -62,7 +63,5 @@ def build_remote(output):
 
 
 if __name__ == '__main__':
-    print(build(ROOT / 'releases' / 'eudi-wallet-age-mcp-0.2.0.zip'))
-    print(build_mcpb(ROOT / 'releases' / 'eudi-wallet-age-mcp-0.2.0.mcpb'))
-
-    print(build_remote(ROOT / 'releases' / 'eudi-wallet-age-mcp-remote-0.2.0.zip'))
+    # Native 0.2.0 archives are published and immutable. Build only the new remote service.
+    print(build_remote(ROOT / 'releases' / 'eudi-wallet-age-mcp-remote-0.3.0.zip'))

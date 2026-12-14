@@ -15,3 +15,10 @@ keys.json
 client.json
 verifier-profile.json
 encryption.key
+
+# Operator-generated OAuth/MCP configuration must stay outside the checkout.
+oauth.json
+remote.json
+bridge-client.json
+agent-client-secrets.json
+oauth-clients.json

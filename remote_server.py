@@ -5,7 +5,7 @@ import uvicorn
 from eudi_age_mcp.remote import create_app, load_remote
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Authenticated remote MCP age verification')
+    parser = argparse.ArgumentParser(description='Authenticated remote MCP age or identity verification')
     parser.add_argument('--config', required=True)
     parser.add_argument('--port', type=int, default=5090)
     args = parser.parse_args()

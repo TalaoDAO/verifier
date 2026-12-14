@@ -32,6 +32,7 @@ from .oidc import ServiceError
 from .service import AgeService
 from .server import tools_for, start_operation, IDENTITY_INSTRUCTIONS
 
+REMOTE_VERSION = '0.3.0'
 SCOPE = 'age:verify'
 
 def scope_for(config):
@@ -58,16 +59,21 @@ def load_remote(path):
     data = json.loads(path.read_text())
     for field in ('public_origin', 'oauth_issuer', 'oauth_jwks_uri'):
         data[field] = https_url(data[field], origin=field == 'public_origin')
-    data['resource'] = data['public_origin'] + '/mcp'
+    prefix = data.get('base_path', '')
+    if not isinstance(prefix, str) or (prefix and not re.fullmatch(r'/[a-z][a-z0-9-]{0,31}', prefix)):
+        raise ConfigurationError('Use one explicit URL path component or an empty base_path')
+    data['base_path'] = prefix
+    data['resource'] = data['public_origin'] + prefix + '/mcp'
     clients = data.get('oauth_client_ids')
     if not isinstance(clients, list) or not clients or any(not isinstance(c, str) or not c for c in clients):
         raise ConfigurationError('Explicit OAuth client allowlist required')
     # Keep native loopback and event-demo configuration separate.
-    data['bridge'] = load_web(data['bridge_config'], callback_path='/callback')
-    if data['bridge']['redirect_uri'] != data['public_origin'] + '/callback':
+    data['bridge'] = load_web(data['bridge_config'], callback_path=prefix + '/callback')
+    if data['bridge']['redirect_uri'] != data['public_origin'] + prefix + '/callback':
         raise ConfigurationError('Bridge callback must match the remote origin')
     if data['oauth_issuer'] == data['bridge']['issuer']:
         raise ConfigurationError('MCP caller authentication requires a separate authorization server')
+    data['bridge']['base_path'] = prefix
     return data
 
 
@@ -167,7 +173,7 @@ class RemoteStore(HostedStore):
         store = self
         class RemoteAgeService(AgeService):
             def verification_url(self, view):
-                return self.config['web_origin'] + '/v/' + store.ticket(owner, view)
+                return self.config['web_origin'] + self.config.get('base_path', '') + '/v/' + store.ticket(owner, view)
         failed = False
         with self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
@@ -190,11 +196,14 @@ class RemoteStore(HostedStore):
 
 
 def browser_app(store):
-    app = Flask(__name__)
+    prefix = store.config.get('base_path', '')
+    app = Flask(__name__, static_url_path=prefix + '/static')
     origin = store.config['web_origin']
     app.config.update(MAX_CONTENT_LENGTH=4096, PROPAGATE_EXCEPTIONS=False)
     app.logger.disabled = True
-    cookie = '__Host-eudi-age-browser'
+    suffix = '-' + hashlib.sha256(prefix.encode()).hexdigest()[:12] if prefix else ''
+    cookie = '__Host-eudi-age-browser' + suffix
+    return_cookie = '__Host-eudi-age-return-' + suffix
 
     @app.before_request
     def protect():
@@ -212,7 +221,7 @@ def browser_app(store):
     def error(_):
         return 'Verification unavailable or expired. / Vérification indisponible ou expirée.', 400
 
-    @app.get('/v/<token>')
+    @app.get(prefix + '/v/<token>')
     def verification(token):
         owner, view = store.open_ticket(token)
         row = store.operate(owner, lambda s: s.browser(view)[1])
@@ -222,7 +231,7 @@ def browser_app(store):
         response.set_cookie(cookie, browser, secure=True, httponly=True, samesite='Lax', max_age=600, path='/')
         return response
 
-    @app.post('/v/<token>/start')
+    @app.post(prefix + '/v/<token>/start')
     def start(token):
         owner, view = store.open_ticket(token)
         browser = request.cookies.get(cookie, '')
@@ -234,28 +243,28 @@ def browser_app(store):
         url, state = store.operate(owner, authorize)
         response = redirect(url, code=303)
         # Encrypted return routing, one cookie per transaction; parallel checks stay separate.
-        name = '__Host-eudi-age-return-' + hashlib.sha256(state.encode()).hexdigest()[:24]
+        name = return_cookie + hashlib.sha256(state.encode()).hexdigest()[:24]
         response.set_cookie(name, store.ticket(owner, view), secure=True, httponly=True,
             samesite='Lax', max_age=300, path='/')
         return response
 
-    @app.get('/callback')
+    @app.get(prefix + '/callback')
     def callback():
         if (any(len(request.args.getlist(k)) != 1 for k in request.args) or
                 bool(request.args.get('code')) == bool(request.args.get('error')) or
                 len(request.args.get('code', '')) > 4096 or len(request.args.get('state', '')) > 256):
             abort(400)
         state = request.args.get('state', '')
-        name = '__Host-eudi-age-return-' + hashlib.sha256(state.encode()).hexdigest()[:24]
+        name = return_cookie + hashlib.sha256(state.encode()).hexdigest()[:24]
         token = request.cookies.get(name, '')
         owner, _ = store.open_ticket(token)
         view = store.operate(owner, lambda s: s.callback(state, request.cookies.get(cookie, ''),
             request.args.get('code'), request.args.get('error'), request.args.get('iss')))
-        response = redirect('/v/' + store.ticket(owner, view), code=303)
+        response = redirect(prefix + '/v/' + store.ticket(owner, view), code=303)
         response.delete_cookie(name, secure=True, httponly=True, samesite='Lax', path='/')
         return response
 
-    @app.get('/v/<token>/status')
+    @app.get(prefix + '/v/<token>/status')
     def status(token):
         owner, view = store.open_ticket(token)
         result = store.operate(owner, lambda s: s.status(s.browser(view)[0]))
@@ -288,15 +297,16 @@ def create_app(config, store=None, verifier=None):
         except Exception:
             return types.CallToolResult(isError=True, content=[types.TextContent(text='Verification unavailable or expired. No proof has been confirmed.')])
 
-    server = Server('eudi-wallet-age-remote', version='0.2.0',
+    server = Server('eudi-wallet-age-remote', version=REMOTE_VERSION,
         instructions=IDENTITY_INSTRUCTIONS if config['bridge'].get('verification_purpose') == 'pid' else 'Ask for approval before starting. Show the private HTTPS verification link. The user operates their Wallet. Poll no faster than every 3 seconds. Only verified with age_over_18=true confirms age, not identity or account login.',
         on_list_tools=listed, on_call_tool=called,
         get_tool_input_schema=lambda name: next((t.input_schema for t in tools_for(config['bridge']) if t.name == name), None))
-    app = server.streamable_http_app(stateless_http=True, json_response=True,
+    app = server.streamable_http_app(streamable_http_path=config.get('base_path', '') + '/mcp',
+        stateless_http=True, json_response=True,
         max_request_body_size=16384, auth=AuthSettings(issuer_url=config['oauth_issuer'],
             resource_server_url=config['resource'], required_scopes=[scope_for(config)], validate_token_resource=True),
         token_verifier=verifier, transport_security=TransportSecuritySettings(
             allowed_hosts=[urlsplit(config['public_origin']).netloc],
-            allowed_origins=[config['public_origin'], 'https://chatgpt.com']))
+            allowed_origins=[config['public_origin'], 'https://chatgpt.com', 'https://claude.ai']))
     app.routes.append(Mount('/', app=WSGIMiddleware(browser_app(store))))
     return app

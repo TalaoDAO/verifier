@@ -1,0 +1,20 @@
+[Unit]
+Description=Wallet Connectors OAuth authorization server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=wallet-mcp-oauth
+Group=wallet-mcp-oauth
+WorkingDirectory=/opt/wallet-connectors-mcp/runtime
+ExecStart=/opt/wallet-connectors-mcp/venv/bin/python /opt/wallet-connectors-mcp/runtime/oauth_server.py --config /opt/wallet-connectors-mcp/private/oauth/oauth.json --port 5092
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/wallet-connectors-mcp/oauth
+
+[Install]
+WantedBy=multi-user.target

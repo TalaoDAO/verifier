@@ -69,6 +69,13 @@ approval or completed real Wallet journey is claimed.
 
 ## ChatGPT web and remote hosts
 
+Remote 0.3.0 alpha now includes an independent **Flask/Authlib authorization
+server with email-code login**. Planned paths are `/oauth`, `/age/mcp` and
+`/identity/mcp` under `mcp.openid4vc-hub.com`. Keycloak is not required.
+See [the AWS operator guide](deploy/AWS_REMOTE_MCP.md). This is local preparation;
+SMTP, DNS/TLS and real host/Wallet acceptance remain to be completed.
+
+
 [REMOTE.md](REMOTE.md) describes the separately self-hosted **Streamable HTTP**
 server sources. Deploy HTTPS and dedicated caller OAuth, isolate caller state,
 and register a dedicated HTTPS callback client. Identity uses `identity:verify`,

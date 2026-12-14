@@ -14,7 +14,9 @@ marketplace approval or real Desktop/Wallet interoperability is claimed.
 
 ## Claude Desktop: local MCPB
 
-Build from the checkout with `python3 build.py`. The additional
+The published native 0.2.0 archives are immutable. Use `build_mcpb(output)`
+from `build.py` with a new output path/version for a future native release.
+`python3 build.py` now builds only remote 0.3.0 sources. The additional
 `releases/eudi-wallet-age-mcp-0.2.0.mcpb` is a ZIP with its manifest at the root.
 Its explicit allowlist excludes private configuration, state, test fixtures,
 virtual environments and the hosted demonstration adapter. The normal source
@@ -93,7 +95,8 @@ can use the native stdio command when they support MCP and tool calling.
 Native connector 0.1.3 alpha / remote sources 0.1.1 alpha update legal links and
 explanations only. Historical 0.1.2 / 0.1.0 packages and the earlier 6 November
 validation record are retained. The downloads at that date were 0.1.3 `.zip` / `.mcpb`
-and remote 0.1.1 `.zip`. Build commands remain `python3 build.py`.
+and remote 0.1.1 `.zip`. Those archived build instructions describe the historical packages. The current
+`python3 build.py` command builds only remote 0.3.0 and preserves published 0.2.0 archives.
 The MCPB 0.4 manifest uses the official `privacy_policies` array; terms are linked
 in `long_description`, not an invented manifest field. The generic connector
 has no model provider of its own: host policies are explained rather than treating
@@ -120,3 +123,14 @@ VAT/month; activation requires confirmed live payment. See README.md and REMOTE.
 Previous archives are preserved; the subscription/quota runtime is unchanged.
 The existing private event-demo worker version is independent and unchanged.
 No deployment, directory submission or real paid MCP/Wallet validation is claimed.
+
+## Remote OAuth candidate — 0.3.0 alpha (14 December 2026)
+
+The operator-selected hostname is `mcp.openid4vc-hub.com`. This candidate uses
+Flask/Authlib with email-code login and separate `/age/mcp` and `/identity/mcp`
+resources. Follow [AWS first-install commands](deploy/AWS_REMOTE_COMMANDS.md) and
+[architecture/acceptance](deploy/AWS_REMOTE_MCP.md). The DNS resolves, but HTTPS
+certificate verification still fails at the precheck; no deployed OAuth or Wallet
+journey is claimed. Do not add these remote URLs to the MCP Registry or directory
+listings yet. The existing native 0.2.0 registry entry and immutable release assets
+remain valid. Building the new source ZIP does not publish or deploy it.

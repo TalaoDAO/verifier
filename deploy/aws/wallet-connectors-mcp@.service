@@ -1,0 +1,21 @@
+[Unit]
+Description=Wallet Connectors remote MCP (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=wallet-mcp-%i
+Group=wallet-mcp-%i
+WorkingDirectory=/opt/wallet-connectors-mcp/runtime
+EnvironmentFile=/opt/wallet-connectors-mcp/private/%i/service.env
+ExecStart=/opt/wallet-connectors-mcp/venv/bin/python /opt/wallet-connectors-mcp/runtime/remote_server.py --config /opt/wallet-connectors-mcp/private/%i/remote.json --port ${MCP_PORT}
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/wallet-connectors-mcp/%i
+
+[Install]
+WantedBy=multi-user.target
