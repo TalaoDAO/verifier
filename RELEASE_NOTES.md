@@ -1,3 +1,10 @@
+# Hosted MCP 0.3.4 — local candidate, 2026-12-15
+
+- Withdraw native packages, desktop manifest, Claude Code wrapper and registry publishing workflow.
+- Keep hosted OAuth/MCP, shared verification modules and AWS configuration intact.
+- Remove local stdio launcher; retain shared MCP tool definitions and tests.
+- Custom API verification/issuance is planned, not implemented. No AWS rollout.
+
 # MCP 0.2.0 alpha
 
 - Age proof and standard PID identity through the Wallet Connectors OIDC Bridge.

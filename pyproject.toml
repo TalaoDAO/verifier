@@ -1,6 +1,6 @@
 [project]
 name = "eudi-wallet-age-mcp"
-version = "0.2.0"
+version = "0.3.4"
 description = "Independent MCP age and standard identity verification through the OIDC bridge"
 requires-python = ">=3.11"
 dependencies = [

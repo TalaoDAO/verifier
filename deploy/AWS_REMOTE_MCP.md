@@ -1,3 +1,7 @@
+> Current status (2026-12-15): hosted server retained, native plugins withdrawn.
+> Local candidate 0.3.4; AWS last confirmed 0.3.3. The first-install procedure below
+> is historical setup guidance, not an instruction to reinstall the existing service.
+
 # Remote MCP AWS preparation — 0.3.3 alpha
 
 Status: prepared locally, not deployed. The selected authorization server is Flask/Authlib with email-code login; no Keycloak URL is required. Do not publish these endpoints in a directory before a real authenticated Wallet journey succeeds.
@@ -12,7 +16,7 @@ Operator-selected DNS name, `mcp.openid4vc-hub.com`, two isolated MCP services a
 | Identity | https://mcp.openid4vc-hub.com/identity/mcp | identity:verify | 5091 |
 | OAuth issuer | https://mcp.openid4vc-hub.com/oauth | — | 5092 |
 
-OAuth authenticates the agent caller through Flask/Authlib and a code sent by email. A separate OIDC flow obtains the user's Wallet proof through the existing Bridge. Native desktop packages remain version 0.2.0 and continue to work independently.
+OAuth authenticates the agent caller through Flask/Authlib and a code sent by email. A separate OIDC flow obtains the user's Wallet proof through the existing Bridge. Native desktop plugins are withdrawn.
 
 ## Prerequisites and configuration
 

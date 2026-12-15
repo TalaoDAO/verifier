@@ -32,7 +32,7 @@ from .oidc import ServiceError
 from .service import AgeService
 from .server import tools_for, start_operation, IDENTITY_INSTRUCTIONS
 
-REMOTE_VERSION = '0.3.3'
+REMOTE_VERSION = '0.3.4'
 SCOPE = 'age:verify'
 
 def scope_for(config):

@@ -242,21 +242,6 @@ def test_transport_no_api_key_no_redirects_same_origin_only():
     with pytest.raises(ServiceError): client.call('GET',CONFIG['issuer'] + '/jwks')
 
 
-def test_package_excludes_private_files_and_is_deterministic(tmp_path):
-    import importlib.util
-    import zipfile
-    path = Path(__file__).resolve().parents[1] / 'build.py'
-    spec = importlib.util.spec_from_file_location('mcp_build',path)
-    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-    a,b = tmp_path/'one.zip', tmp_path/'two.zip'
-    module.build(a); module.build(b)
-    assert a.read_bytes() == b.read_bytes()
-    with zipfile.ZipFile(a) as archive:
-        names = archive.namelist()
-        assert all(n.startswith('eudi-wallet-age-mcp/') for n in names)
-        assert not any(n.endswith('/config.json') or 'secrets' in n or '__pycache__' in n or n.endswith('/hub.py') for n in names)
-        assert 'eudi-wallet-age-mcp/INTEGRATIONS.md' in names
-        assert 'eudi-wallet-age-mcp/web_worker.py' in names
 
 
 @pytest.mark.parametrize('method',['client_secret_basic','client_secret_post'])

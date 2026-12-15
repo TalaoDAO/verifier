@@ -1,19 +1,11 @@
-"""Official MCP SDK transport; browser UX is a separate loopback companion."""
-import argparse
-import asyncio
+"""Shared MCP tool definitions used by the hosted server."""
 import json
-import sys
-import threading
 
 import mcp.types as types
 from mcp.server import Server
-from mcp.server.stdio import stdio_server
 
 from . import __version__
-from .config import load
-from .oidc import OIDCClient, ServiceError
-from .service import AgeService
-from .web import bind
+from .oidc import ServiceError
 
 INSTRUCTIONS = (
     'Ask the user before starting an age check. Show verification_url as a private clickable link; '
@@ -113,36 +105,3 @@ def create_server(service):
     return Server('eudi-wallet-age', version=__version__, instructions=IDENTITY_INSTRUCTIONS if service.config.get('verification_purpose') == 'pid' else INSTRUCTIONS,
         on_list_tools=list_tools, on_call_tool=call_tool,
         get_tool_input_schema=lambda name: next((tool.input_schema for tool in tools if tool.name == name), None))
-
-
-async def serve(server):
-    async with stdio_server() as (read, write):
-        await server.run(read, write, server.create_initialization_options())
-
-
-def main():
-    parser = argparse.ArgumentParser(description='EUDI Wallet age or identity verification MCP (stdio, OIDC bridge)')
-    parser.add_argument('--config', required=True, help='Absolute path to private 0600 JSON configuration')
-    args = parser.parse_args()
-    listener = None
-    try:
-        config = load(args.config)
-        service = AgeService(config, OIDCClient(config))
-        listener = bind(service)
-        thread = threading.Thread(target=listener.serve_forever, daemon=True)
-        thread.start()
-        asyncio.run(serve(create_server(service)))
-    except KeyboardInterrupt:
-        pass
-    except Exception:
-        # stdout is strictly MCP. No raw configuration, binding errors or traces.
-        print('EUDI Wallet MCP could not start. Check the private configuration and loopback port.', file=sys.stderr)
-        raise SystemExit(1) from None
-    finally:
-        if listener:
-            listener.shutdown()
-            listener.server_close()
-
-
-if __name__ == '__main__':
-    main()

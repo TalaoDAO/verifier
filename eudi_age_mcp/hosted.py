@@ -1,4 +1,4 @@
-"""Private stdio web adapter. No public MCP endpoint or Hub runtime imports."""
+"""Private hosted configuration and persistent state. No Hub runtime imports."""
 import json
 import os
 import re

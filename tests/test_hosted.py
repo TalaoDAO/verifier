@@ -53,28 +53,3 @@ def test_persistent_mcp_state_owner_isolation_replay_and_encryption(tmp_path):
     assert store.database.stat().st_mode & 0o077 == 0
     reopened.run(owner,'reset_browser',{})
     with pytest.raises(ServiceError): reopened.run(owner,'get_verification_status',{'verification_id':identifier})
-
-
-def test_real_hosted_stdio_worker_survives_processes(tmp_path):
-    import asyncio
-    from pathlib import Path
-    from mcp import ClientSession, StdioServerParameters
-    from mcp.client.stdio import stdio_client
-    import anyio
-    file=tmp_path/'client.json';file.write_text(json.dumps(WEB));file.chmod(0o600)
-    owner=secrets.token_urlsafe(32)
-    worker=Path(__file__).resolve().parents[1]/'web_worker.py'
-    import sys
-    async def call(name,args):
-        with anyio.fail_after(10):
-            async with stdio_client(StdioServerParameters(command=sys.executable,args=[str(worker),'--config',str(file),'--state-dir',str(tmp_path/'state')])) as (read,write):
-                async with ClientSession(read,write) as client:
-                    await client.initialize()
-                    tools=(await client.list_tools()).tools
-                    assert len(tools)==5
-                    result=await client.call_tool(name,{'owner':owner,'arguments':args})
-                    assert not result.is_error
-                    return result.structured_content
-    started=asyncio.run(call('start_age_verification',{}))
-    polled=asyncio.run(call('get_verification_status',{'verification_id':started['verification_id']}))
-    assert polled['status']=='pending' and 'age_over_18' not in polled
